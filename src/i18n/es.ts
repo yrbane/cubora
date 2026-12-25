@@ -88,7 +88,7 @@ export const es: Dictionary = {
       paragraphs: [
         'Cada cara tiene una letra, la inicial de su nombre en inglés: U (up, arriba), D (down, abajo), R (right, derecha), L (left, izquierda), F (front, frente), B (back, atrás).',
         'Una letra sola gira la cara un cuarto de vuelta en el sentido de las agujas del reloj, como si miraras esa cara de frente. Seguida de un apóstrofo (R’), gira en el otro sentido. Seguida de un 2 (R2), da media vuelta.',
-        'Pruébalo: cada botón ejecuta el movimiento en el cubo. El color de una ficha es el del centro de la cara que hay que girar.',
+        'Pruébalo: arrastra una pegatina para girar su fila, o usa los botones de abajo. Para girar la vista, arrastra junto al cubo. El color de una ficha es el del centro de la cara que hay que girar.',
       ],
       tips: [
         'Trampa clásica: para B y L, el sentido de las agujas del reloj se juzga mirando esa cara, no desde el frente.',
@@ -395,7 +395,7 @@ export const es: Dictionary = {
       },
       {
         title: 'El cubo',
-        body: 'Arrastra el dedo o el ratón sobre el cubo para girarlo en el espacio. Los botones junto al cubo centran la vista o la llevan por debajo. Las pegatinas grises son las que no cuentan en el paso actual.',
+        body: 'Arrastra el dedo o el ratón sobre el cubo para girarlo en el espacio. Los botones junto al cubo centran la vista o la llevan por debajo. Las pegatinas grises son las que no cuentan en el paso actual. En el capítulo Notación, arrastrar una pegatina gira su fila; arrastra junto al cubo para girar la vista.',
       },
       {
         title: 'El reproductor',

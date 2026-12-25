@@ -4,3 +4,4 @@ coverage
 .remember
 *.log
 .playwright-mcp
+_site

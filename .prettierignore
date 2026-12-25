@@ -1,6 +1,7 @@
 dist
 node_modules
 package-lock.json
+site
 .remember
 CHANGELOG.md
 .playwright-mcp

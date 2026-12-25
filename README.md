@@ -13,6 +13,8 @@ Deux modes :
 
 L'interface existe en français, anglais, espagnol et allemand. Elle occupe toute la largeur sur ordinateur et garde le cube épinglé en haut de l'écran sur mobile. Rien n'est envoyé sur Internet : la langue et la progression restent dans le navigateur.
 
+**Site : <https://yrbane.github.io/cubora/>** · **Application : <https://yrbane.github.io/cubora/app/>**
+
 ## Démarrer
 
 Node.js 22 ou plus récent.
@@ -30,14 +32,14 @@ Le build utilise des chemins relatifs : `dist/` se dépose tel quel à la racine
 
 ## Utiliser l'application
 
-| Action                               | Souris ou doigt           | Clavier                                       |
-| ------------------------------------ | ------------------------- | --------------------------------------------- |
-| Tourner la vue                       | glisser sur le cube       | —                                             |
-| Lire ou mettre en pause              | bouton central du lecteur | `Espace`                                      |
-| Avancer ou reculer d'un mouvement    | boutons du lecteur        | `→` `←`                                       |
-| Revenir au début                     | bouton de retour          | `Début`                                       |
-| Sauter à un mouvement                | toucher sa pastille       | —                                             |
-| Tourner une face (chapitre Notation) | pavé de notation          | `U` `D` `R` `L` `F` `B`, `Maj` pour l'inverse |
+| Action                               | Souris ou doigt                                                | Clavier                                       |
+| ------------------------------------ | -------------------------------------------------------------- | --------------------------------------------- |
+| Tourner la vue                       | glisser sur le cube (à côté du cube dans le chapitre Notation) | —                                             |
+| Lire ou mettre en pause              | bouton central du lecteur                                      | `Espace`                                      |
+| Avancer ou reculer d'un mouvement    | boutons du lecteur                                             | `→` `←`                                       |
+| Revenir au début                     | bouton de retour                                               | `Début`                                       |
+| Sauter à un mouvement                | toucher sa pastille                                            | —                                             |
+| Tourner une face (chapitre Notation) | glisser un autocollant, ou pavé de notation                    | `U` `D` `R` `L` `F` `B`, `Maj` pour l'inverse |
 
 La couleur d'une pastille est celle du centre de la face à tourner. Les autocollants gris sont ceux qui ne comptent pas pour l'étape affichée. Le bouton **Aide** de l'application reprend tout cela, notation comprise.
 
@@ -60,11 +62,12 @@ src/
     masks.ts      quelles pièces montrer en couleur
     timeline.ts   état du cube à chaque instant d'une formule
     scramble.ts   mélanges aléatoires
+    drag.ts       traduire un glissé sur un autocollant en mouvement
   data/        contenu : chapitres du cours, catalogue d'algorithmes
   i18n/        une langue par fichier, le français sert de référence typée
   render/      cube WebGL (CubeView), schémas SVG, palette
   ui/          coque, lecteur, écrans Apprendre et Algorithmes
-tests/         213 tests
+tests/         217 tests
 ```
 
 Trois choix structurent le code :
@@ -100,3 +103,7 @@ Rubik's Cube est une marque de Spin Master ; ce projet indépendant n'y est pas 
 ## Licence
 
 MIT — voir [LICENSE](LICENSE).
+
+## Site de promotion
+
+Le dossier `site/` contient la page de présentation (HTML, CSS et JavaScript purs, sans étape de build, en français et en anglais). Le workflow `pages.yml` la publie à la racine de GitHub Pages et place l'application dans `app/`.

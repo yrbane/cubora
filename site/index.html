@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cubora — Apprendre à résoudre le Rubik's Cube en 3D</title>
+    <meta
+      name="description"
+      content="Cubora est une application web gratuite et open source pour apprendre à résoudre le Rubik's Cube sur un cube 3D en WebGL : cours en dix chapitres, résolution guidée et 138 algorithmes vérifiés."
+    />
+    <meta name="theme-color" content="#15161b" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cubora — Apprendre à résoudre le Rubik's Cube en 3D" />
+    <meta
+      property="og:description"
+      content="Un cours en dix chapitres, une résolution guidée et 138 formules vérifiées sur un cube 3D en WebGL. Gratuit, open source, sans compte ni publicité."
+    />
+    <meta property="og:image" content="./assets/apprendre.png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cubora — Apprendre à résoudre le Rubik's Cube en 3D" />
+    <meta
+      name="twitter:description"
+      content="Cours en dix chapitres, résolution guidée et 138 formules vérifiées sur un cube 3D en WebGL. Gratuit et open source."
+    />
+    <meta name="twitter:image" content="./assets/apprendre.png" />
+
+    <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <a class="brand" href="#top" aria-label="Cubora">
+          <img
+            class="brand__logo"
+            src="./assets/logo.svg"
+            alt=""
+            width="32"
+            height="32"
+          />
+          <span class="brand__name">Cubora</span>
+        </a>
+
+        <nav class="nav" aria-label="Navigation principale" data-i18n-aria="nav.aria">
+          <a class="nav__link" href="#apprendre" data-i18n="nav.learn">Apprendre</a>
+          <a class="nav__link" href="#algorithmes" data-i18n="nav.algorithms">Algorithmes</a>
+          <a class="nav__link" href="#controles" data-i18n="nav.controls">Contrôles</a>
+          <a class="nav__link" href="#ouvert" data-i18n="nav.open">Open source</a>
+        </nav>
+
+        <div class="topbar__actions">
+          <div
+            class="lang-switch"
+            role="group"
+            aria-label="Langue du site"
+            data-i18n-aria="lang.aria"
+          >
+            <button
+              type="button"
+              class="lang-switch__btn"
+              data-lang="fr"
+              aria-pressed="true"
+            >
+              FR
+            </button>
+            <button
+              type="button"
+              class="lang-switch__btn"
+              data-lang="en"
+              aria-pressed="false"
+            >
+              EN
+            </button>
+          </div>
+
+          <a class="btn btn--primary btn--compact" href="./app/" data-i18n="cta.launchShort">
+            Lancer
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ── Héros ──────────────────────────────────────────────────────── -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <h1 id="hero-title" class="hero__title" data-i18n="hero.title">
+              Résous le cube, couche par couche.
+            </h1>
+
+            <p class="hero__lead" data-i18n="hero.lead">
+              Cubora est une application web gratuite et open source pour apprendre à résoudre le
+              Rubik's Cube sur un cube 3D en WebGL : dix chapitres guidés, 138 formules vérifiées,
+              directement dans le navigateur.
+            </p>
+
+            <div class="hero__cta">
+              <a class="btn btn--primary btn--large" href="./app/">
+                <span data-i18n="cta.launch">Lancer l'application</span>
+                <svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                  <path
+                    d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a class="btn btn--ghost btn--large" href="./app/#/learn/pieces" data-i18n="cta.startCourse">
+                Commencer au chapitre 1
+              </a>
+            </div>
+
+            <ul class="hero__facts" aria-label="Caractéristiques" data-i18n-aria="hero.factsAria">
+              <li data-i18n="hero.factFree">Gratuit · Licence MIT</li>
+              <li data-i18n="hero.factLangs">4 langues (FR, EN, ES, DE)</li>
+              <li data-i18n="hero.factPrivacy">Sans compte, sans pub, tout reste dans ton navigateur</li>
+            </ul>
+          </div>
+
+          <div class="hero__stage">
+            <div class="cube-studio">
+              <div class="cube-scene" aria-hidden="true">
+                <div class="cube is-spinning" id="hero-cube">
+                  <div class="cube__face cube__face--u" data-face="U">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                  <div class="cube__face cube__face--d" data-face="D">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                  <div class="cube__face cube__face--f" data-face="F">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                  <div class="cube__face cube__face--b" data-face="B">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                  <div class="cube__face cube__face--r" data-face="R">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                  <div class="cube__face cube__face--l" data-face="L">
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                    <span class="sticker"></span><span class="sticker"></span><span class="sticker"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="cube-shadow" aria-hidden="true"></div>
+
+              <div class="mini-transport" role="region" aria-label="Aperçu des faces du cube" data-i18n-aria="transport.aria">
+                <div class="mini-transport__head">
+                  <span class="mini-transport__label" id="cube-readout" data-i18n="transport.orbit">
+                    Rotation libre — touche une face
+                  </span>
+                  <button
+                    type="button"
+                    class="mini-transport__toggle"
+                    id="cube-toggle"
+                    aria-pressed="true"
+                    data-i18n-aria="transport.pauseAria"
+                  >
+                    <svg class="icon icon--pause" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                      <rect x="5" y="4" width="3.5" height="12" rx="1" fill="currentColor" />
+                      <rect x="11.5" y="4" width="3.5" height="12" rx="1" fill="currentColor" />
+                    </svg>
+                    <svg class="icon icon--play" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                      <path d="M6 4.5l10 5.5-10 5.5z" fill="currentColor" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="mini-transport__chips" role="group" aria-label="Faces du cube" data-i18n-aria="transport.facesAria">
+                  <button type="button" class="chip chip--u" data-view="U" aria-pressed="false">U</button>
+                  <button type="button" class="chip chip--r" data-view="R" aria-pressed="false">R</button>
+                  <button type="button" class="chip chip--f" data-view="F" aria-pressed="false">F</button>
+                  <button type="button" class="chip chip--l" data-view="L" aria-pressed="false">L</button>
+                  <button type="button" class="chip chip--b" data-view="B" aria-pressed="false">B</button>
+                  <button type="button" class="chip chip--d" data-view="D" aria-pressed="false">D</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Mode Apprendre ─────────────────────────────────────────────── -->
+      <section class="section section--paper" id="apprendre" aria-labelledby="learn-title">
+        <div class="container">
+          <div class="section__head">
+            <h2 id="learn-title" class="section__title" data-i18n="learn.title">
+              Un cours en dix chapitres, du premier geste au cube résolu.
+            </h2>
+            <p class="section__lead" data-i18n="learn.lead">
+              Chaque étape isole les pièces utiles en couleur et grise le reste. Les démonstrations
+              se rejouent mouvement par mouvement, en avant comme en arrière, jusqu'à une résolution
+              guidée d'un cube mélangé calculée avec les seules formules du cours.
+            </p>
+          </div>
+
+          <figure class="showcase">
+            <img
+              src="./assets/apprendre.png"
+              alt="Capture du mode Apprendre de Cubora montrant le cube 3D à gauche, son lecteur de mouvements et le chapitre 5 sur la deuxième couche."
+              data-i18n-alt="learn.imgAlt"
+              width="1600"
+              height="900"
+              loading="lazy"
+            />
+          </figure>
+
+          <ol class="chapters" aria-label="Les dix chapitres du cours" data-i18n-aria="learn.chaptersAria">
+            <li class="chapter-item">
+              <span class="chapter-item__num">1</span>
+              <span class="layers" aria-hidden="true"><i></i><i></i><i></i></span>
+              <a class="chapter-item__link" href="./app/#/learn/pieces" data-i18n="learn.ch1">Les pièces</a>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">2</span>
+              <span class="layers" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch2">Notation</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">3</span>
+              <span class="layers" aria-hidden="true"><i></i><i></i><i class="is-lit"></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch3">Croix blanche</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">4</span>
+              <span class="layers" aria-hidden="true"><i></i><i></i><i class="is-lit"></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch4">Coins blancs</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">5</span>
+              <span class="layers" aria-hidden="true"><i></i><i class="is-lit"></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch5">Deuxième couche</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">6</span>
+              <span class="layers" aria-hidden="true"><i class="is-lit"></i><i></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch6">Croix jaune</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">7</span>
+              <span class="layers" aria-hidden="true"><i class="is-lit"></i><i></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch7">Arêtes jaunes</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">8</span>
+              <span class="layers" aria-hidden="true"><i class="is-lit"></i><i></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch8">Placer les coins</span>
+            </li>
+            <li class="chapter-item">
+              <span class="chapter-item__num">9</span>
+              <span class="layers" aria-hidden="true"><i class="is-lit"></i><i></i><i></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch9">Orienter les coins</span>
+            </li>
+            <li class="chapter-item chapter-item--highlight">
+              <span class="chapter-item__num">10</span>
+              <span class="layers" aria-hidden="true"><i class="is-lit"></i><i class="is-lit"></i><i class="is-lit"></i></span>
+              <span class="chapter-item__name" data-i18n="learn.ch10">Résolution guidée</span>
+            </li>
+          </ol>
+
+          <div class="section__foot">
+            <a class="btn btn--primary" href="./app/#/learn/pieces">
+              <span data-i18n="learn.cta">Ouvrir le chapitre 1 : Les pièces</span>
+              <svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Mode Algorithmes ───────────────────────────────────────────── -->
+      <section class="section section--plastic" id="algorithmes" aria-labelledby="alg-title">
+        <div class="container">
+          <div class="section__head section__head--split">
+            <div>
+              <h2 id="alg-title" class="section__title" data-i18n="alg.title">
+                138 formules vérifiées une à une par des tests.
+              </h2>
+              <p class="section__lead" data-i18n="alg.lead">
+                Chaque cas de la bibliothèque est exécuté sur le modèle mathématique du cube : son
+                état de départ et son schéma sont calculés, jamais recopiés à la main. Filtre par
+                méthode ou cherche directement une formule.
+              </p>
+            </div>
+
+            <div class="alg-cta-wrap">
+              <a class="btn btn--on-plastic" href="./app/#/algorithms/oll">
+                <span data-i18n="alg.cta">Explorer les 57 OLL</span>
+                <svg class="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <path
+                    d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <dl class="alg-ledger" aria-label="Répartition des 138 algorithmes" data-i18n-aria="alg.ledgerAria">
+            <div class="alg-ledger__row">
+              <dt data-i18n="alg.beginner">Méthode débutant</dt>
+              <dd>9</dd>
+            </div>
+            <div class="alg-ledger__row">
+              <dt>F2L</dt>
+              <dd>41</dd>
+            </div>
+            <div class="alg-ledger__row alg-ledger__row--accent">
+              <dt><a href="./app/#/algorithms/oll">OLL</a></dt>
+              <dd>57</dd>
+            </div>
+            <div class="alg-ledger__row">
+              <dt>PLL</dt>
+              <dd>21</dd>
+            </div>
+            <div class="alg-ledger__row">
+              <dt data-i18n="alg.patterns">Motifs</dt>
+              <dd>10</dd>
+            </div>
+          </dl>
+
+          <figure class="showcase showcase--dark">
+            <img
+              src="./assets/algorithmes.png"
+              alt="Capture de la bibliothèque d'algorithmes de Cubora affichant les 138 formules, la recherche, les schémas PLL et le lecteur de mouvements."
+              data-i18n-alt="alg.imgAlt"
+              width="1600"
+              height="900"
+              loading="lazy"
+            />
+          </figure>
+
+          <div class="notation-strip">
+            <p class="notation-strip__text" data-i18n="alg.colorRule">
+              Dans le lecteur, la couleur de chaque pastille correspond toujours au centre de la face
+              à tourner.
+            </p>
+            <div class="notation-strip__chips" aria-hidden="true">
+              <span class="chip chip--u chip--static">U</span>
+              <span class="chip chip--r chip--static">R</span>
+              <span class="chip chip--u chip--static">U'</span>
+              <span class="chip chip--r chip--static">R'</span>
+              <span class="chip chip--f chip--static">F'</span>
+              <span class="chip chip--l chip--static">L</span>
+              <span class="chip chip--b chip--static">B2</span>
+              <span class="chip chip--d chip--static">D</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Manipulation & Mobile ──────────────────────────────────────── -->
+      <section class="section section--paper" id="controles" aria-labelledby="controls-title">
+        <div class="container controls-grid">
+          <div class="controls-copy">
+            <h2 id="controls-title" class="section__title" data-i18n="controls.title">
+              Au doigt, au pavé ou au clavier. Sur grand écran comme dans la poche.
+            </h2>
+            <p class="section__lead" data-i18n="controls.lead">
+              Tourne directement les faces en les faisant glisser sur le cube 3D, utilise le pavé de
+              notation ou garde les mains sur le clavier. Sur ordinateur, l'atelier s'étend pleine
+              largeur ; sur mobile, le cube reste épinglé en haut pendant que la solution défile.
+            </p>
+
+            <dl class="key-list">
+              <div class="key-list__row">
+                <dt data-i18n="controls.turnFaces">Tourner les faces</dt>
+                <dd>
+                  <kbd>U</kbd> <kbd>D</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>F</kbd> <kbd>B</kbd>
+                  <span class="key-list__note" data-i18n="controls.shiftNote">+ Maj pour l'inverse</span>
+                </dd>
+              </div>
+              <div class="key-list__row">
+                <dt data-i18n="controls.playPause">Lire / mettre en pause</dt>
+                <dd><kbd data-i18n="controls.spaceKey">Espace</kbd></dd>
+              </div>
+              <div class="key-list__row">
+                <dt data-i18n="controls.step">Avancer ou reculer</dt>
+                <dd><kbd>←</kbd> <kbd>→</kbd></dd>
+              </div>
+              <div class="key-list__row">
+                <dt data-i18n="controls.drag">Manipuler le cube</dt>
+                <dd data-i18n="controls.dragVal">Glisser sur les faces ou sur la vue</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mobile-stage">
+            <figure class="phone-frame">
+              <img
+                src="./assets/mobile.png"
+                alt="Capture mobile de Cubora montrant le cube 3D épinglé en haut avec le lecteur et la résolution guidée en dessous."
+                data-i18n-alt="controls.imgAlt"
+                width="390"
+                height="844"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Open source & Confidentialité ──────────────────────────────── -->
+      <section class="section section--tile" id="ouvert" aria-labelledby="open-title">
+        <div class="container">
+          <h2 id="open-title" class="section__title" data-i18n="open.title">
+            Rien à installer, aucune donnée envoyée.
+          </h2>
+
+          <div class="pillars">
+            <div class="pillar">
+              <h3 class="pillar__title" data-i18n="open.p1Title">Respect de la vie privée</h3>
+              <p class="pillar__text" data-i18n="open.p1Text">
+                Pas de compte, pas de publicité, pas de télémétrie. Ta langue et ta progression
+                restent uniquement dans ton navigateur.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3 class="pillar__title" data-i18n="open.p2Title">Quatre langues</h3>
+              <p class="pillar__text" data-i18n="open.p2Text">
+                L'interface, le cours et la bibliothèque existent en français, anglais, espagnol et
+                allemand.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3 class="pillar__title" data-i18n="open.p3Title">Code testé et lisible</h3>
+              <p class="pillar__text" data-i18n="open.p3Text">
+                Construit en TypeScript avec Three.js et Vite, couvert par plus de 200 tests qui
+                vérifient la géométrie, le solveur et chaque algorithme.
+              </p>
+            </div>
+            <div class="pillar">
+              <h3 class="pillar__title" data-i18n="open.p4Title">Libre sous licence MIT</h3>
+              <p class="pillar__text" data-i18n="open.p4Text">
+                Le code source est ouvert sur GitHub : lis-le, améliore-le ou déploie ta propre
+                instance statique.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Appel final ────────────────────────────────────────────────── -->
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="container closing__inner">
+          <img
+            class="closing__logo"
+            src="./assets/logo.svg"
+            alt=""
+            width="48"
+            height="48"
+          />
+          <h2 id="closing-title" class="closing__title" data-i18n="closing.title">
+            Le cube est prêt sur le plateau.
+          </h2>
+          <div class="closing__actions">
+            <a class="btn btn--primary btn--large" href="./app/">
+              <span data-i18n="cta.launch">Lancer l'application</span>
+              <svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+            <a
+              class="btn btn--ghost btn--large"
+              href="https://github.com/yrbane/cubora"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="cta.source"
+            >
+              Code source sur GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="footer__top">
+          <div class="brand">
+            <img
+              class="brand__logo"
+              src="./assets/logo.svg"
+              alt=""
+              width="28"
+              height="28"
+            />
+            <span class="brand__name">Cubora</span>
+          </div>
+
+          <nav class="footer__links" aria-label="Liens utiles" data-i18n-aria="footer.aria">
+            <a href="./app/" data-i18n="cta.launch">Lancer l'application</a>
+            <a href="./app/#/learn/pieces" data-i18n="footer.pieces">Chapitre 1 : Les pièces</a>
+            <a href="./app/#/algorithms/oll" data-i18n="footer.oll">Algorithmes OLL</a>
+            <a
+              href="https://github.com/yrbane/cubora"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </nav>
+        </div>
+
+        <div class="footer__legal">
+          <p data-i18n="footer.trademark">
+            Rubik's Cube est une marque de Spin Master ; projet indépendant, non affilié.
+          </p>
+          <p data-i18n="footer.license">Licence MIT</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

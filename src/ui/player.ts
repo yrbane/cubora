@@ -114,6 +114,7 @@ export class Player {
     this.program = program;
     this.timeline = new Timeline(program.start, program.moves);
     this.view.setState(program.start, program.mask);
+    this.view.setTurnHandler(program.free ? (move) => this.push(move) : null);
     this.buildChips();
     this.refresh();
     this.emit();

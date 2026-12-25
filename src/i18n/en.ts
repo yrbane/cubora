@@ -85,7 +85,7 @@ export const en: Dictionary = {
       paragraphs: [
         'Each face has a letter: U (up), D (down), R (right), L (left), F (front), B (back).',
         'A letter on its own turns that face a quarter turn clockwise, as if you were looking straight at it. Followed by an apostrophe (R’), it turns the other way. Followed by a 2 (R2), it makes a half turn.',
-        'Try it: each button plays the move on the cube. A chip takes the colour of the centre of the face to turn.',
+        'Try it: drag a sticker to turn its row, or use the buttons below. To rotate the view, drag next to the cube. A chip takes the colour of the centre of the face to turn.',
       ],
       tips: [
         'Classic trap: for B and L, clockwise is judged while looking at that face, not from the front.',
@@ -391,7 +391,7 @@ export const en: Dictionary = {
       },
       {
         title: 'The cube',
-        body: 'Drag your finger or mouse across the cube to rotate it in space. The buttons next to the cube recentre the view or take it underneath. Grey stickers are the ones that do not matter for the current step.',
+        body: 'Drag your finger or mouse across the cube to rotate it in space. The buttons next to the cube recentre the view or take it underneath. Grey stickers are the ones that do not matter for the current step. In the Notation chapter, dragging a sticker turns its row; drag next to the cube to rotate the view.',
       },
       {
         title: 'The player',

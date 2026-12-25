@@ -90,7 +90,7 @@ export const de: Dictionary = {
       paragraphs: [
         'Jede Seite hat einen Buchstaben, den Anfangsbuchstaben ihres englischen Namens: U (up, oben), D (down, unten), R (right, rechts), L (left, links), F (front, vorne), B (back, hinten).',
         'Ein einzelner Buchstabe dreht die Seite eine Vierteldrehung im Uhrzeigersinn, so als würdest du direkt auf diese Seite schauen. Mit Apostroph (R’) dreht sie in die andere Richtung. Mit einer 2 (R2) macht sie eine halbe Drehung.',
-        'Probier es aus: Jede Schaltfläche spielt den Zug am Würfel. Die Farbe eines Plättchens ist die des Mittelsteins der Seite, die gedreht wird.',
+        'Probier es aus: Ziehe an einem Aufkleber, um seine Reihe zu drehen, oder nutze die Schaltflächen unten. Um die Ansicht zu drehen, ziehe neben dem Würfel. Die Farbe eines Plättchens ist die des Mittelsteins der Seite, die gedreht wird.',
       ],
       tips: [
         'Klassische Falle: Bei B und L gilt der Uhrzeigersinn mit Blick auf diese Seite, nicht von vorne.',
@@ -396,7 +396,7 @@ export const de: Dictionary = {
       },
       {
         title: 'Der Würfel',
-        body: 'Ziehe mit dem Finger oder der Maus über den Würfel, um ihn im Raum zu drehen. Die Schaltflächen neben dem Würfel zentrieren die Ansicht oder zeigen ihn von unten. Graue Aufkleber zählen im aktuellen Schritt nicht.',
+        body: 'Ziehe mit dem Finger oder der Maus über den Würfel, um ihn im Raum zu drehen. Die Schaltflächen neben dem Würfel zentrieren die Ansicht oder zeigen ihn von unten. Graue Aufkleber zählen im aktuellen Schritt nicht. Im Kapitel Notation dreht das Ziehen an einem Aufkleber seine Reihe; ziehe neben dem Würfel, um die Ansicht zu drehen.',
       },
       {
         title: 'Der Player',

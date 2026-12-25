@@ -94,7 +94,7 @@ export const fr = {
       paragraphs: [
         'Chaque face a une lettre, l’initiale de son nom anglais : U (up, haut), D (down, bas), R (right, droite), L (left, gauche), F (front, avant), B (back, arrière).',
         'Une lettre seule fait tourner la face d’un quart de tour dans le sens des aiguilles d’une montre, comme si tu regardais cette face bien en face. Suivie d’une apostrophe (R’), elle tourne dans l’autre sens. Suivie d’un 2 (R2), elle fait un demi-tour.',
-        'Essaie : chaque bouton joue le mouvement sur le cube. La couleur d’une pastille est celle du centre de la face à tourner.',
+        'Essaie : fais glisser un autocollant pour tourner sa rangée, ou utilise les boutons ci-dessous. Pour tourner la vue, fais glisser à côté du cube. La couleur d’une pastille est celle du centre de la face à tourner.',
       ],
       tips: [
         'Piège classique : pour B et L, le sens des aiguilles d’une montre se juge en regardant la face concernée, pas depuis l’avant.',
@@ -403,7 +403,7 @@ export const fr = {
       },
       {
         title: 'Le cube',
-        body: 'Fais glisser le doigt ou la souris sur le cube pour le tourner dans l’espace. Les boutons à côté du cube recentrent la vue ou la font passer par-dessous. Les autocollants gris sont ceux qui ne comptent pas pour l’étape en cours.',
+        body: 'Fais glisser le doigt ou la souris sur le cube pour le tourner dans l’espace. Les boutons à côté du cube recentrent la vue ou la font passer par-dessous. Les autocollants gris sont ceux qui ne comptent pas pour l’étape en cours. Dans le chapitre Notation, faire glisser un autocollant tourne sa rangée ; glisse à côté du cube pour tourner la vue.',
       },
       {
         title: 'Le lecteur',

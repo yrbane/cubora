@@ -10,7 +10,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { applyMove, colorAt, type CubeState } from '../core/cube';
-import { FACELETS, type Vec3 } from '../core/geometry';
+import { turnFromDrag } from '../core/drag';
+import { FACELETS, type Axis, type Vec3 } from '../core/geometry';
 import { MOVE_FAMILIES, quarterTurns, type Move, type MoveFamily } from '../core/moves';
 import { BODY_COLOR, FACE_COLORS, MUTED_COLOR } from './palette';
 
@@ -23,6 +24,11 @@ export interface CubeDisplay {
   /** Regarde le cube par-dessus (défaut) ou par-dessous. */
   setBelow(below: boolean): void;
   resetView(): void;
+  /**
+   * Active la rotation des faces au glisser : `handler` reçoit le mouvement demandé.
+   * Avec `null`, glisser sur le cube fait seulement tourner la vue.
+   */
+  setTurnHandler(handler: ((move: Move) => void) | null): void;
 }
 
 /** Afficheur inerte, utilisé quand WebGL est indisponible. */
@@ -33,6 +39,7 @@ export class NullCubeDisplay implements CubeDisplay {
   }
   setBelow(): void {}
   resetView(): void {}
+  setTurnHandler(): void {}
 }
 
 const DEFAULT_AZIMUTH = 0.62;
@@ -96,6 +103,8 @@ export class CubeView implements CubeDisplay {
   private shadow: THREE.Mesh;
   private mask: readonly boolean[] = Array<boolean>(54).fill(true);
   private animation?: Animation;
+  private turnHandler?: (move: Move) => void;
+  private raycaster = new THREE.Raycaster();
   private dirty = true;
   private distance = 12;
 
@@ -251,15 +260,79 @@ export class CubeView implements CubeDisplay {
     this.dirty = true;
   }
 
+  setTurnHandler(handler: ((move: Move) => void) | null): void {
+    this.turnHandler = handler ?? undefined;
+  }
+
+  /** Autocollant sous le pointeur : son indice, -1 si l'on touche le plastique, undefined hors du cube. */
+  private pick(event: PointerEvent): number | undefined {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((event.clientY - rect.top) / rect.height) * 2,
+    );
+    this.camera.updateMatrixWorld();
+    this.raycaster.setFromCamera(pointer, this.camera);
+    const hit = this.raycaster.intersectObjects(this.root.children, true)[0];
+    return hit && this.stickers.indexOf(hit.object as THREE.Mesh);
+  }
+
+  /**
+   * Déduit le mouvement d'un glissé de (dx, dy) pixels sur un autocollant : on compare le geste
+   * aux deux directions possibles de l'autocollant, telles qu'elles apparaissent à l'écran.
+   */
+  private turnFor(sticker: number, dx: number, dy: number): Move {
+    const { pos, normal } = FACELETS[sticker];
+    const center = new THREE.Vector3(...pos).addScaledVector(new THREE.Vector3(...normal), 0.5);
+    const origin = center.clone().project(this.camera);
+    let best = { axis: 0 as Axis, score: 0 };
+    for (const axis of [0, 1, 2] as const) {
+      if (normal[axis] !== 0) continue;
+      const tip = center.clone();
+      tip.setComponent(axis, tip.getComponent(axis) + 1);
+      tip.project(this.camera);
+      // Repère de l'écran : x vers la droite, y vers le bas (l'inverse du repère projeté).
+      const sx = tip.x - origin.x;
+      const sy = origin.y - tip.y;
+      const score = (dx * sx + dy * sy) / Math.hypot(sx, sy);
+      if (Math.abs(score) > Math.abs(best.score)) best = { axis, score };
+    }
+    return turnFromDrag(pos, normal, best.axis, best.score > 0 ? 1 : -1);
+  }
+
   private bindPointer(): void {
     const canvas = this.renderer.domElement;
+    /** Distance (px) à partir de laquelle un glissé sur un autocollant devient un mouvement. */
+    const threshold = 14;
     let last: { x: number; y: number } | undefined;
+    // Geste en cours : tourner la vue, tourner une face, ou rien (cube touché en pleine animation).
+    let gesture:
+      | { kind: 'orbit' }
+      | { kind: 'turn'; sticker: number; x: number; y: number }
+      | { kind: 'none' } = {
+      kind: 'orbit',
+    };
+
     canvas.addEventListener('pointerdown', (event) => {
       last = { x: event.clientX, y: event.clientY };
       canvas.setPointerCapture(event.pointerId);
+      const sticker = this.turnHandler ? this.pick(event) : undefined;
+      if (sticker === undefined) gesture = { kind: 'orbit' };
+      else if (sticker < 0 || this.animation) gesture = { kind: 'none' };
+      else gesture = { kind: 'turn', sticker, ...last };
     });
     canvas.addEventListener('pointermove', (event) => {
       if (!last) return;
+      if (gesture.kind === 'turn') {
+        const dx = event.clientX - gesture.x;
+        const dy = event.clientY - gesture.y;
+        if (Math.hypot(dx, dy) < threshold) return;
+        const move = this.turnFor(gesture.sticker, dx, dy);
+        gesture = { kind: 'none' }; // un geste = un mouvement
+        this.turnHandler?.(move);
+        return;
+      }
+      if (gesture.kind === 'none') return;
       const sensitivity = 0.0085;
       this.targetAzimuth -= (event.clientX - last.x) * sensitivity;
       this.targetElevation = THREE.MathUtils.clamp(

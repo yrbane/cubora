@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.1.0 — 2026-12-25 · « À pleines mains »
+
+- Rotation des faces au glisser : dans le chapitre Notation, faire glisser un autocollant tourne sa rangée ou sa colonne (faces et tranches centrales), à la souris comme au doigt. Glisser à côté du cube continue de tourner la vue.
+- Le geste est interprété d'après la position réelle de l'autocollant à l'écran, quel que soit l'angle de vue ; un geste produit un seul mouvement, ajouté à l'historique du lecteur.
+- Textes du chapitre Notation et de l'aide mis à jour dans les quatre langues.
+- Site de promotion (dossier `site/`) publié à la racine de GitHub Pages, l'application sous `app/`.
+
 ## 1.0.0 — 2026-12-25 · « Première résolution »
 
 - Cube 3D en WebGL (Three.js) : rotation libre de la vue, vue par-dessous, animation de chaque mouvement, autocollants grisés pour les pièces sans importance à l'étape affichée.
