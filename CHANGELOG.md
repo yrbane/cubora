@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.2.0 — 2026-12-26 · « Face de cube »
+
+- Refonte complète du style : l'interface devient une face de cube. La page est une coque de plastique noir, la scène et le contenu sont deux grands autocollants aux coins arrondis, séparés par des joints noirs.
+- Chaque étage du cube a sa couleur : elle teinte le sol de la scène, l'étiquette du chapitre et la progression (vert pour la découverte, blanc, bleu, jaune, rouge pour la résolution guidée, orange pour la bibliothèque).
+- Lecteur redessiné dans la coque : pastilles et boutons en relief qui s'enfoncent sous le doigt, mouvement courant surélevé, curseur de position sur mesure.
+- Cours : titres plus affirmés, numéros de chapitre en autocollants qui se colorent une fois le chapitre terminé, jauge de progression à dix segments, chapitre courant recentré dans la liste sur mobile.
+- Bibliothèque : cartes plus lisibles, compteurs en autocollants, survol et sélection plus nets.
+- Cube 3D : autocollants et plastique vernis, éclairage rééquilibré pour des couleurs plus franches.
+- Aide : fenêtre sertie de plastique, raccourcis affichés comme des touches de clavier.
+- Une seule animation d'entrée, au chargement ; elle est coupée si le système demande moins d'animations.
+
 ## 1.1.0 — 2026-12-25 · « À pleines mains »
 
 - Rotation des faces au glisser : dans le chapitre Notation, faire glisser un autocollant tourne sa rangée ou sa colonne (faces et tranches centrales), à la souris comme au doigt. Glisser à côté du cube continue de tourner la vue.

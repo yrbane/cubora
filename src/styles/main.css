@@ -1,37 +1,84 @@
 /*
  * Cubora — feuille de style.
  *
- * Parti pris : un studio photo. Le cube est posé sur un fond gris clair et tout ce
- * qui le pilote (lecteur, éléments « à l'écran ») reprend son plastique noir.
- * Les six couleurs des autocollants ne décorent rien : elles désignent toujours
- * une face ou un étage du cube. Elles viennent de render/palette.ts (variables --yellow, etc.).
+ * Parti pris : l'interface est une face de cube. La page est une coque de plastique noir ;
+ * ce qui s'y pose (la scène, le cours, les cartes, les boutons) est un autocollant :
+ * coins arrondis, joints noirs, relief qui s'enfonce sous le doigt.
+ * Les six couleurs ne décorent rien : elles désignent toujours une face ou un étage du cube.
+ * Elles viennent de render/palette.ts (variables --yellow, --orange, etc.).
  */
 
 :root {
-  --cyclo: #e9ebf2;
-  --cyclo-deep: #d3d7e3;
-  --paper: #f8f8fb;
-  --tile: #eceef4;
-  --ink: #15161b;
-  --ink-soft: #555a66;
-  --line: #d6d9e3;
-  --plastic: #15161b;
-  --plastic-raised: #2a2d37;
-  --on-plastic: #f4f5f9;
-  --on-plastic-soft: #a9adbb;
+  /* Plastique */
+  --plastic: #121318;
+  --plastic-raised: #1d1f27;
+  --plastic-edge: #30333f;
+  --on-plastic: #f6f6f3;
+  --on-plastic-soft: #a4a8b6;
+
+  /* Papier : l'autocollant blanc sur lequel on lit */
+  --paper: #f6f6f3;
+  --tile: #eae9e3;
+  --tile-hover: #deddd5;
+  --line: #d9d7ce;
+  --ink: #121318;
+  --ink-soft: #5b5e6a;
+
+  /* Scène */
+  --studio: #f1f1ee;
+  --studio-deep: #d5d5d0;
+
+  /* Couleur de l'étage en cours (voir [data-layer]) */
+  --accent: var(--green);
+  --accent-ink: #fff;
   --focus: #2463dc;
 
+  --gap: clamp(6px, 0.3rem + 0.3vw, 10px);
   --radius-s: 9px;
   --radius-m: 14px;
-  --radius-l: 22px;
-  --topbar: 3.75rem;
+  --radius-l: 20px;
+  --radius-xl: 28px;
+  --topbar: 3.25rem;
+  --press: inset 0 -3px 0 rgb(0 0 0 / 0.2);
+  --snap: cubic-bezier(0.2, 0.9, 0.25, 1);
 
   font-family: 'Rubik Variable', system-ui, sans-serif;
   font-size: clamp(1rem, 0.94rem + 0.2vw, 1.125rem);
   line-height: 1.6;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--plastic);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Chaque étage du cube a sa couleur ; elle teinte la scène, l'en-tête et la progression. */
+[data-layer='intro'] {
+  --accent: var(--green);
+  --accent-ink: #fff;
+}
+
+[data-layer='white'] {
+  --accent: var(--white);
+  --accent-ink: var(--ink);
+}
+
+[data-layer='middle'] {
+  --accent: var(--blue);
+  --accent-ink: #fff;
+}
+
+[data-layer='yellow'] {
+  --accent: var(--yellow);
+  --accent-ink: var(--ink);
+}
+
+[data-layer='practice'] {
+  --accent: var(--red);
+  --accent-ink: #fff;
+}
+
+[data-layer='library'] {
+  --accent: var(--orange);
+  --accent-ink: var(--ink);
 }
 
 *,
@@ -85,6 +132,11 @@ a {
   outline-offset: 2px;
 }
 
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
 .icon {
   display: inline-flex;
   flex: none;
@@ -97,25 +149,30 @@ a {
   z-index: 20;
   padding: 0.5rem 0.9rem;
   border-radius: var(--radius-s);
-  background: var(--plastic);
-  color: var(--on-plastic);
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .skip:focus {
   top: 0.6rem;
 }
 
-/* ── Structure générale ─────────────────────────────────────────────────── */
+/* ── Structure générale : une coque, des autocollants ───────────────────── */
 
 #app {
   display: grid;
   grid-template-rows: var(--topbar) minmax(0, 1fr);
+  gap: var(--gap);
   height: 100dvh;
+  padding: var(--gap);
+  background: var(--plastic);
 }
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  gap: var(--gap);
   min-height: 0;
 }
 
@@ -128,24 +185,55 @@ a {
   min-height: 0;
   overflow-y: auto;
   padding: clamp(1.25rem, 0.6rem + 2vw, 3rem);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
   container-type: inline-size;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #c4c2b8 transparent;
 }
 
 .panel:focus {
   outline: none;
 }
 
-/* ── Barre du haut ──────────────────────────────────────────────────────── */
+/* Seule mise en scène : au chargement, les autocollants se posent sur la coque. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.965);
+  }
+}
+
+.topbar,
+.stage__canvas,
+.transport,
+.panel {
+  animation: settle 0.55s var(--snap) both;
+}
+
+.stage__canvas {
+  animation-delay: 0.06s;
+}
+
+.transport {
+  animation-delay: 0.12s;
+}
+
+.panel {
+  animation-delay: 0.16s;
+}
+
+/* ── Barre du haut (posée sur le plastique) ─────────────────────────────── */
 
 .topbar {
+  --focus: var(--yellow);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1rem;
-  padding: 0 clamp(0.75rem, 2vw, 1.75rem);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
+  padding: 0 clamp(0.25rem, 1vw, 0.9rem);
+  color: var(--on-plastic);
 }
 
 .brand {
@@ -161,14 +249,14 @@ a {
 }
 
 .brand__name {
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .brand__tagline {
   overflow: hidden;
-  color: var(--ink-soft);
+  color: var(--on-plastic-soft);
   font-size: 0.9rem;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -176,34 +264,39 @@ a {
 
 .modes {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
+  gap: 4px;
+  padding: 4px;
   border-radius: var(--radius-m);
-  background: var(--tile);
+  background: var(--plastic-raised);
 }
 
 .modes__link {
-  padding: 0.35rem 1.1rem;
+  padding: 0.3rem 1.15rem;
   border-radius: 10px;
+  color: var(--on-plastic-soft);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 }
 
 .modes__link:hover {
-  background: var(--cyclo-deep);
+  color: var(--on-plastic);
 }
 
 .modes__link[aria-current] {
-  background: var(--plastic);
-  color: var(--on-plastic);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--press);
 }
 
 .topbar__end {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .language {
@@ -213,14 +306,14 @@ a {
   min-width: 2.9rem;
   height: 2.5rem;
   padding: 0 0.6rem;
-  border: 1.5px solid var(--line);
   border-radius: var(--radius-s);
+  background: var(--plastic-raised);
   font-weight: 600;
   font-size: 0.9rem;
 }
 
 .language:hover {
-  border-color: var(--ink);
+  background: var(--plastic-edge);
 }
 
 .language:focus-within {
@@ -236,28 +329,54 @@ a {
   cursor: pointer;
 }
 
+/* Les options s'affichent dans la liste du système : on leur rend une encre lisible. */
+.language option {
+  color: #121318;
+}
+
 .tool {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   min-width: 2.5rem;
   height: 2.5rem;
-  padding: 0 0.6rem;
-  border: 1.5px solid var(--line);
+  padding: 0 0.7rem;
+  border: 0;
   border-radius: var(--radius-s);
-  background: var(--paper);
+  background: rgb(255 255 255 / 0.78);
+  box-shadow:
+    0 0 0 1px rgb(18 19 24 / 0.08),
+    0 6px 16px -10px rgb(18 19 24 / 0.5);
   font-weight: 500;
   font-size: 0.9rem;
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
 }
 
 .tool:hover {
-  border-color: var(--ink);
+  background: #fff;
+}
+
+.tool:active {
+  transform: translateY(1px);
 }
 
 .tool[aria-pressed='true'] {
-  border-color: var(--plastic);
   background: var(--plastic);
   color: var(--on-plastic);
+}
+
+.topbar .tool {
+  background: var(--plastic-raised);
+  box-shadow: none;
+  color: var(--on-plastic);
+  backdrop-filter: none;
+}
+
+.topbar .tool:hover {
+  background: var(--plastic-edge);
 }
 
 /* ── Scène du cube ──────────────────────────────────────────────────────── */
@@ -267,19 +386,23 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--gap);
   min-height: 0;
-  background: radial-gradient(
-    120% 80% at 50% 38%,
-    #f7f8fb 0%,
-    var(--cyclo) 48%,
-    var(--cyclo-deep) 100%
-  );
 }
 
+/* Un plateau de studio ; le sol prend un reflet de la couleur de l'étage travaillé. */
 .stage__canvas {
   position: relative;
   min-height: 0;
   overflow: hidden;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      70% 34% at 50% 86%,
+      color-mix(in srgb, var(--accent) 30%, transparent) 0%,
+      transparent 100%
+    ),
+    radial-gradient(120% 85% at 50% 36%, #fbfbfa 0%, var(--studio) 46%, var(--studio-deep) 100%);
   cursor: grab;
   touch-action: none;
 }
@@ -307,22 +430,22 @@ a {
 
 .stage__tools {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.9rem;
+  right: 0.9rem;
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
-/* ── Lecteur ────────────────────────────────────────────────────────────── */
+/* ── Lecteur (taillé dans la coque) ─────────────────────────────────────── */
 
 .transport {
+  --focus: var(--yellow);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.7rem;
-  margin: 0 clamp(0.6rem, 1.5vw, 1.25rem) clamp(0.6rem, 1.5vw, 1.25rem);
-  padding: 0.9rem 1rem 1rem;
-  border-radius: var(--radius-l);
-  background: var(--plastic);
+  gap: 0.6rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: var(--radius-xl);
+  background: var(--plastic-raised);
   color: var(--on-plastic);
   min-width: 0;
 }
@@ -336,13 +459,16 @@ a {
 
 .transport__title {
   overflow: hidden;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .transport__count {
   color: var(--on-plastic-soft);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -352,18 +478,18 @@ a {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 3.1rem;
-  padding: 0.35rem 0.25rem;
+  min-height: 3.4rem;
+  padding: 0.5rem 0.3rem;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--plastic-raised) transparent;
+  scrollbar-color: var(--plastic-edge) transparent;
 }
 
 .transport__group {
   display: flex;
   gap: 0.35rem;
-  padding: 0 0.3rem 0.3rem;
-  border-bottom: 2px solid var(--plastic-raised);
+  padding: 0 0.3rem 0.35rem;
+  border-bottom: 2px solid var(--plastic-edge);
   border-radius: 0 0 8px 8px;
 }
 
@@ -371,18 +497,22 @@ a {
   color: var(--on-plastic-soft);
 }
 
+/* Une pastille = un mouvement. Elle a le relief d'une touche et la couleur de sa face. */
 .chip {
   flex: none;
-  min-width: 2.35rem;
-  height: 2.35rem;
-  padding: 0 0.45rem;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.45rem 2px;
   border: 0;
   border-radius: var(--radius-s);
-  background: var(--plastic-raised);
+  background: var(--plastic-edge);
+  box-shadow: var(--press);
   color: var(--on-plastic);
   font-weight: 700;
   font-size: 1.02rem;
-  transition: opacity 0.2s;
+  transition:
+    opacity 0.2s,
+    transform 0.18s var(--snap);
 }
 
 .chip--face {
@@ -395,17 +525,20 @@ a {
 }
 
 .chip.is-done {
-  opacity: 0.34;
+  opacity: 0.3;
 }
 
 .chip[aria-current='step'] {
+  transform: translateY(-3px) scale(1.06);
   box-shadow:
-    0 0 0 2px var(--plastic),
+    var(--press),
+    0 0 0 2px var(--plastic-raised),
     0 0 0 4.5px var(--on-plastic);
 }
 
-.chip:focus-visible {
-  outline-color: var(--on-plastic);
+.chip:active {
+  padding-bottom: 0;
+  box-shadow: none;
 }
 
 .transport__controls {
@@ -421,19 +554,27 @@ a {
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
-  border-radius: 50%;
-  background: var(--plastic-raised);
+  border-radius: var(--radius-m);
+  background: var(--plastic-edge);
   color: var(--on-plastic);
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
 }
 
 .transport__button:hover:not(:disabled) {
-  background: #3b3f4c;
+  background: #40444f;
+}
+
+.transport__button:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 .transport__button--main {
-  width: 3.25rem;
+  width: 3.5rem;
   height: 3.25rem;
   background: var(--on-plastic);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
   color: var(--plastic);
 }
 
@@ -441,46 +582,95 @@ a {
   background: #fff;
 }
 
+.transport__button--main:active:not(:disabled) {
+  box-shadow: none;
+}
+
 .transport__button:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 
-.transport :focus-visible {
-  outline-color: var(--yellow);
-}
-
+/* Curseur de position : une rainure dans le plastique, un petit autocollant pour poignée. */
 .transport__range {
   flex: 1;
   min-width: 3rem;
   height: 2.75rem;
-  margin: 0 0.5rem;
-  accent-color: var(--yellow);
+  margin: 0 0.6rem;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.transport__range:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.transport__range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--on-plastic) var(--progress, 0%),
+    var(--plastic-edge) var(--progress, 0%)
+  );
+}
+
+.transport__range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--plastic-raised);
+  appearance: none;
+}
+
+.transport__range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--plastic-edge);
+}
+
+.transport__range::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--on-plastic);
+}
+
+.transport__range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--plastic-raised);
 }
 
 .transport__speed {
   flex: none;
-  min-width: 3.4rem;
+  min-width: 3.6rem;
   height: 2.75rem;
-  border: 1.5px solid var(--plastic-raised);
-  border-radius: var(--radius-s);
-  background: none;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--plastic-edge);
   color: var(--on-plastic);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .transport__speed:hover {
-  border-color: var(--on-plastic-soft);
+  background: #40444f;
 }
 
 /* ── Éléments communs du contenu ────────────────────────────────────────── */
 
 h1 {
-  font-size: clamp(2rem, 1.3rem + 2.4cqi, 3.4rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.3rem, 1.2rem + 3.6cqi, 4.4rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
@@ -495,26 +685,36 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.9rem;
-  padding: 0.5rem 1.15rem;
-  border: 1.5px solid var(--ink);
+  min-height: 3rem;
+  padding: 0.5rem 1.2rem calc(0.5rem + 3px);
+  border: 0;
   border-radius: var(--radius-m);
-  background: none;
+  background: var(--tile);
+  box-shadow: var(--press);
   font-weight: 600;
   text-decoration: none;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
 }
 
 .button:hover {
-  background: var(--tile);
+  background: var(--tile-hover);
+}
+
+.button:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 .button--primary {
   background: var(--plastic);
+  box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.14);
   color: var(--on-plastic);
 }
 
 .button--primary:hover {
-  background: #30333f;
+  background: #2a2d38;
 }
 
 /* Repère d'étage : trois barres, celle(s) de l'étage travaillé prennent sa couleur. */
@@ -552,18 +752,38 @@ h1 {
 .learn {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 .rail__progress {
-  margin-bottom: 0.6rem;
   color: var(--ink-soft);
   font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Un segment par chapitre : terminé, il prend la couleur de son étage. */
+.rail__meter {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.rail__meter i {
+  height: 9px;
+  border-radius: 3px;
+  background: var(--tile-hover);
+}
+
+.rail__meter i.is-done {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
 .rail__list {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
   padding-bottom: 0.4rem;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -572,12 +792,13 @@ h1 {
 .rail__link {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.8rem;
+  gap: 0.6rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
   border-radius: var(--radius-m);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.15s;
 }
 
 .rail__link:hover {
@@ -589,31 +810,56 @@ h1 {
   color: var(--on-plastic);
 }
 
+/* Le numéro du chapitre est un autocollant : gris tant qu'il reste à faire. */
 .rail__number {
-  min-width: 1.2rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  background: var(--tile);
   color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+}
+
+.rail__link.is-done .rail__number {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  color: var(--accent-ink);
 }
 
 .rail__link[aria-current] .rail__number {
-  color: var(--on-plastic-soft);
+  background: var(--paper);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.rail__link[aria-current].is-done .rail__number {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .rail__done {
   display: inline-flex;
   margin-left: auto;
-  color: var(--green);
+  color: var(--ink-soft);
+}
+
+.rail__link[aria-current] .rail__done {
+  color: var(--on-plastic-soft);
 }
 
 .rail__done svg {
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 @container (min-width: 42rem) {
   .learn {
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: 14.5rem minmax(0, 1fr);
     gap: clamp(1.5rem, 4cqi, 3.5rem);
     align-items: start;
   }
@@ -631,54 +877,76 @@ h1 {
 
 .chapter {
   display: grid;
-  gap: 1.15rem;
+  gap: 1.2rem;
   min-width: 0;
 }
 
 .chapter__head {
   display: grid;
-  gap: 0.6rem;
-  margin-bottom: 0.4rem;
+  gap: 0.9rem;
+  justify-items: start;
+  margin-bottom: 0.5rem;
 }
 
+/* « Chapitre 5 » : un autocollant de la couleur de l'étage, serti de plastique. */
 .chapter__number {
-  color: var(--ink-soft);
-  font-weight: 600;
+  padding: 0.2rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.92rem;
+  font-weight: 700;
 }
 
 .chapter__goal {
-  max-width: 34ch;
-  font-size: 1.3rem;
+  max-width: 30ch;
+  font-size: clamp(1.25rem, 1.05rem + 0.9cqi, 1.6rem);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .chapter__text {
-  max-width: 66ch;
+  max-width: 64ch;
 }
 
 .demos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin: 0.6rem 0;
 }
 
-.demo {
-  display: grid;
-  grid-template-columns: 5.25rem minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  align-content: start;
-  padding: 0.9rem;
+.demo,
+.case {
   border: 0;
   border-radius: var(--radius-l);
   background: var(--tile);
   text-align: left;
+  transition:
+    background-color 0.15s,
+    transform 0.18s var(--snap);
 }
 
-.demo:hover {
-  background: var(--cyclo-deep);
+.demo:hover,
+.case:hover {
+  background: var(--tile-hover);
+  transform: translateY(-2px);
+}
+
+.demo:active,
+.case:active {
+  transform: translateY(1px);
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-content: start;
+  padding: 1rem;
 }
 
 .demo__diagram {
@@ -700,8 +968,10 @@ h1 {
 }
 
 .demo__title {
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .demo__text {
@@ -729,6 +999,7 @@ h1 {
 .case[aria-pressed='true'] {
   background: var(--plastic);
   color: var(--on-plastic);
+  transform: none;
 }
 
 .demo[aria-pressed='true'] .demo__text,
@@ -738,18 +1009,29 @@ h1 {
 
 .tips {
   display: grid;
-  gap: 0.6rem;
-  max-width: 66ch;
+  gap: 0.7rem;
+  max-width: 64ch;
   margin-top: 0.4rem;
-  padding: 1.1rem 1.25rem;
-  border-left: 5px solid var(--yellow);
-  border-radius: 4px var(--radius-m) var(--radius-m) 4px;
+  padding: 1.2rem 1.35rem 1.3rem;
+  border-radius: var(--radius-l);
   background: var(--tile);
 }
 
 .tips h2 {
-  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.05rem;
   font-weight: 700;
+}
+
+.tips h2::before {
+  content: '';
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--yellow);
 }
 
 .tips ul {
@@ -762,9 +1044,9 @@ h1 {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--line);
 }
 
 /* ── Pavé de notation ───────────────────────────────────────────────────── */
@@ -788,18 +1070,19 @@ h1 {
 
 .pad__title {
   margin-top: 0.75rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .pad__note {
-  max-width: 66ch;
+  max-width: 64ch;
 }
 
 .pad__keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1rem;
+  gap: 0.5rem 0.6rem;
 }
 
 .pad__family {
@@ -826,7 +1109,9 @@ h1 {
 
 .chip--pad.chip--face {
   background: var(--chip);
-  box-shadow: inset 0 0 0 1.5px rgb(21 22 27 / 0.16);
+  box-shadow:
+    var(--press),
+    inset 0 0 0 1.5px rgb(18 19 24 / 0.2);
 }
 
 .chip--pad:hover {
@@ -834,11 +1119,7 @@ h1 {
 }
 
 .chip--pad:active {
-  transform: scale(0.94);
-}
-
-.chip--pad:focus-visible {
-  outline-color: var(--focus);
+  transform: translateY(2px);
 }
 
 .pad__actions {
@@ -851,7 +1132,7 @@ h1 {
 
 .practice {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.6rem;
   margin: 0.5rem 0;
   justify-items: start;
 }
@@ -887,8 +1168,9 @@ h1 {
 }
 
 .stage-block__head h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .stage-block__count,
@@ -900,11 +1182,12 @@ h1 {
 .stage-block__link {
   margin-left: auto;
   font-size: 0.92rem;
+  font-weight: 500;
 }
 
 .steps {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 
 .step {
@@ -912,15 +1195,16 @@ h1 {
   grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr);
   gap: 0.2rem 1rem;
   width: 100%;
-  padding: 0.6rem 0.9rem;
+  padding: 0.65rem 0.95rem;
   border: 0;
   border-radius: var(--radius-m);
   background: var(--tile);
   text-align: left;
+  transition: background-color 0.15s;
 }
 
 .step:hover {
-  background: var(--cyclo-deep);
+  background: var(--tile-hover);
 }
 
 .step.is-done {
@@ -939,6 +1223,7 @@ h1 {
   align-items: center;
   gap: 0.5rem;
   padding: 0.7rem 1.1rem;
+  border: 2px solid var(--ink);
   border-radius: var(--radius-m);
   background: var(--green);
   color: #fff;
@@ -955,22 +1240,23 @@ h1 {
 
 .library {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.2rem;
 }
 
 .library__head {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.8rem;
 }
 
 .library__lead {
-  max-width: 60ch;
-  font-size: 1.1rem;
+  max-width: 52ch;
+  font-size: 1.15rem;
+  line-height: 1.45;
 }
 
 .sets {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.35rem;
   margin-top: 0.4rem;
   padding-bottom: 0.3rem;
   overflow-x: auto;
@@ -979,23 +1265,31 @@ h1 {
 
 .sets__tab {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.55rem 1rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.55rem 0.5rem 1rem;
   border-radius: var(--radius-m);
   background: var(--tile);
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.15s;
 }
 
+/* Le nombre de cas : un petit autocollant. */
 .sets__tab span {
+  min-width: 2rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 7px;
+  background: var(--paper);
   color: var(--ink-soft);
   font-size: 0.88rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .sets__tab:hover {
-  background: var(--cyclo-deep);
+  background: var(--tile-hover);
 }
 
 .sets__tab[aria-current] {
@@ -1004,115 +1298,125 @@ h1 {
 }
 
 .sets__tab[aria-current] span {
-  color: var(--on-plastic-soft);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .library__desc {
-  max-width: 66ch;
+  max-width: 64ch;
 }
 
 .library__tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 .library__search {
   flex: 1 1 16rem;
   max-width: 28rem;
-  height: 2.9rem;
-  padding: 0 1rem;
-  border: 1.5px solid var(--line);
+  height: 3rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--line);
   border-radius: var(--radius-m);
   background: #fff;
+  transition: border-color 0.15s;
 }
 
-.library__search:hover {
-  border-color: var(--ink-soft);
+.library__search:hover,
+.library__search:focus {
+  border-color: var(--ink);
 }
 
 .toggle {
-  height: 2.9rem;
-  padding: 0 1.1rem;
-  border: 1.5px solid var(--ink);
+  height: 3rem;
+  padding: 0 1.1rem 3px;
+  border: 0;
   border-radius: var(--radius-m);
-  background: none;
+  background: var(--tile);
+  box-shadow: var(--press);
   font-weight: 600;
 }
 
+.toggle:hover {
+  background: var(--tile-hover);
+}
+
 .toggle[aria-pressed='true'] {
+  padding-bottom: 0;
   background: var(--plastic);
+  box-shadow: none;
   color: var(--on-plastic);
 }
 
 .library__count {
   margin-left: auto;
   color: var(--ink-soft);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .library__note,
 .cases__none {
-  max-width: 66ch;
+  max-width: 64ch;
   color: var(--ink-soft);
   font-size: 0.94rem;
 }
 
 .cases {
   display: grid;
-  gap: 1.75rem;
+  gap: 2rem;
 }
 
 .cases__group {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .cases__group h2 {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.6rem;
-  font-size: 1.2rem;
-  font-weight: 700;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .cases__n {
+  padding: 0.05rem 0.5rem;
+  border-radius: 7px;
+  background: var(--tile);
   color: var(--ink-soft);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .cases__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
 .case {
   display: grid;
   gap: 0.3rem;
   align-content: start;
-  padding: 0.9rem;
-  border: 0;
-  border-radius: var(--radius-l);
-  background: var(--tile);
-  text-align: left;
-}
-
-.case:hover {
-  background: var(--cyclo-deep);
+  padding: 1rem 0.95rem 0.95rem;
 }
 
 .case__diagram {
   display: block;
-  width: min(100%, 6.75rem);
-  margin: 0 auto 0.4rem;
+  width: min(100%, 7rem);
+  margin: 0 auto 0.55rem;
 }
 
 .case__name {
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .case .formula {
@@ -1128,62 +1432,82 @@ h1 {
 /* ── Aide ───────────────────────────────────────────────────────────────── */
 
 .help {
-  width: min(100% - 2rem, 54rem);
+  width: min(100% - 2rem, 56rem);
   max-height: min(100dvh - 2rem, 46rem);
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-l);
+  border: var(--gap) solid var(--plastic);
+  border-radius: calc(var(--radius-xl) + var(--gap));
   background: var(--paper);
   color: var(--ink);
 }
 
+.help[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  animation: settle 0.3s var(--snap);
+}
+
 .help::backdrop {
-  background: rgb(21 22 27 / 0.55);
+  background: rgb(18 19 24 / 0.6);
+  backdrop-filter: blur(3px);
 }
 
 .help__head {
   position: sticky;
   top: 0;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1.1rem 1.5rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--line);
   background: var(--paper);
 }
 
 .help__head h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.help__head .tool {
+  background: var(--tile);
+  box-shadow: none;
 }
 
 .help__body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1.4rem 2.25rem;
+  gap: 1.5rem 2.25rem;
   padding: 1.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .help__body h3 {
   margin-bottom: 0.3rem;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
 .help__shortcuts dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.45rem 1rem;
+  gap: 0.5rem 1rem;
   align-items: baseline;
 }
 
+/* Les touches du clavier sont des touches : plastique noir, relief en bas. */
 kbd {
-  padding: 0.15rem 0.5rem;
-  border-radius: 6px;
-  background: var(--tile);
+  display: inline-block;
+  padding: 0.1rem 0.55rem 0.2rem;
+  border-radius: 7px;
+  background: var(--plastic);
+  box-shadow: inset 0 -2px 0 rgb(255 255 255 / 0.18);
+  color: var(--on-plastic);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1200,12 +1524,14 @@ kbd {
   #app {
     display: block;
     height: auto;
+    padding-bottom: 0;
   }
 
   .topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     height: var(--topbar);
     gap: 0.5rem;
+    margin-bottom: var(--gap);
   }
 
   .brand__tagline,
@@ -1222,7 +1548,7 @@ kbd {
 
   .modes__link {
     min-width: 0;
-    padding: 0.35rem 0.7rem;
+    padding: 0.3rem 0.7rem;
     overflow: hidden;
     font-size: 0.95rem;
     text-overflow: ellipsis;
@@ -1233,28 +1559,35 @@ kbd {
     display: block;
   }
 
+  /* La scène reste collée en haut ; son fond de plastique masque le contenu qui défile. */
   .stage {
     position: sticky;
     top: 0;
     z-index: 5;
     height: min(56dvh, 30rem);
-    border-bottom: 1px solid var(--line);
+    padding-block: var(--gap);
+    margin-top: calc(-1 * var(--gap));
+    background: var(--plastic);
+  }
+
+  .stage__canvas,
+  .transport {
+    border-radius: var(--radius-l);
   }
 
   .stage__tools {
-    top: 0.5rem;
+    top: calc(var(--gap) + 0.5rem);
     right: 0.5rem;
   }
 
   .transport {
-    gap: 0.35rem;
+    gap: 0.3rem;
     padding: 0.55rem 0.7rem 0.6rem;
-    border-radius: var(--radius-m);
   }
 
   .transport__strip {
-    min-height: 2.6rem;
-    padding: 0.25rem;
+    min-height: 2.7rem;
+    padding: 0.3rem 0.25rem;
   }
 
   .transport .chip {
@@ -1268,12 +1601,18 @@ kbd {
     height: 2.75rem;
   }
 
+  .transport__button--main {
+    width: 3.1rem;
+    height: 2.75rem;
+  }
+
   .transport__range {
-    margin: 0 0.2rem;
+    margin: 0 0.3rem;
   }
 
   .panel {
     overflow: visible;
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
   }
 }
 
@@ -1281,6 +1620,7 @@ kbd {
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }

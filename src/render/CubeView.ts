@@ -126,18 +126,25 @@ export class CubeView implements CubeDisplay {
     // plus une lumière principale qui donne du relief aux trois faces visibles.
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
+    this.scene.environmentIntensity = 0.5;
     // La lumière principale est accrochée à la caméra (au-dessus, à gauche de l'œil) :
     // les faces regardées restent éclairées, même quand on passe sous le cube.
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    const key = new THREE.DirectionalLight(0xffffff, 1.25);
     key.position.set(-3, 6, 1);
     this.camera.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.6);
     fill.position.set(2, -9, 3);
-    this.scene.add(this.camera, fill, new THREE.AmbientLight(0xffffff, 0.7));
+    this.scene.add(this.camera, fill, new THREE.AmbientLight(0xffffff, 0.4));
 
     this.stickerMaterials = FACE_COLORS.map(
-      (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0 }),
+      // Autocollants vernis : un reflet net par-dessus une couleur franche.
+      (color) =>
+        new THREE.MeshPhysicalMaterial({
+          color,
+          roughness: 0.36,
+          clearcoat: 0.6,
+          clearcoatRoughness: 0.22,
+        }),
     );
     this.mutedMaterial = new THREE.MeshStandardMaterial({ color: MUTED_COLOR, roughness: 0.7 });
     this.buildCube();
@@ -158,7 +165,12 @@ export class CubeView implements CubeDisplay {
   }
 
   private buildCube(): void {
-    const body = new THREE.MeshStandardMaterial({ color: BODY_COLOR, roughness: 0.48 });
+    const body = new THREE.MeshPhysicalMaterial({
+      color: BODY_COLOR,
+      roughness: 0.42,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
+    });
     const bodyGeometry = new RoundedBoxGeometry(0.985, 0.985, 0.985, 3, 0.085);
     const stickerGeometry = new THREE.ShapeGeometry(roundedSquare(0.83, 0.13), 6);
     const byPosition = new Map<string, THREE.Group>();

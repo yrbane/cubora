@@ -270,6 +270,8 @@ export class Player {
     this.range.max = String(t.length);
     this.range.value = String(t.index);
     this.range.disabled = !t.length;
+    // Part déjà jouée, pour remplir la rainure du curseur.
+    this.range.style.setProperty('--progress', `${t.length ? (t.index / t.length) * 100 : 0}%`);
 
     this.chips.forEach((chip, i) => {
       // Cube libre : l'historique reste lisible, rien n'est « déjà joué ».

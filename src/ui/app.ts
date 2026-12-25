@@ -8,7 +8,7 @@
  */
 import type { FamilyName } from '../core/moves';
 import { SET_IDS, type SetId } from '../data/algorithms';
-import { CHAPTER_IDS, type ChapterId } from '../data/lessons';
+import { CHAPTER_IDS, findChapter, type ChapterId } from '../data/lessons';
 import {
   dict,
   format,
@@ -251,6 +251,9 @@ export function startApp(root: HTMLElement): void {
       panel.replaceChildren(renderLibrary({ player, go, remember }, route.set, route.caseId));
     }
     panel.dataset.mode = route.mode;
+    // L'étage travaillé donne sa couleur à la scène et aux repères (voir [data-layer] dans le CSS).
+    document.documentElement.dataset.layer =
+      route.mode === 'learn' ? findChapter(route.chapter)!.layer : 'library';
     updateChrome();
     player.refresh();
   }

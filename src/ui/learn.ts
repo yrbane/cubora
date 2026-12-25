@@ -329,13 +329,20 @@ function practiceWidget(ctx: LearnContext, rerender: () => void): HTMLElement {
 
 function rail(current: ChapterId): HTMLElement {
   const text = dict();
-  return h(
+  const nav = h(
     'nav',
     { class: 'rail', 'aria-label': text.learn.title },
     h(
       'p',
       { class: 'rail__progress' },
       format(text.learn.progress, { n: doneCount(), total: CHAPTERS.length }),
+    ),
+    h(
+      'div',
+      { class: 'rail__meter', 'aria-hidden': 'true' },
+      ...CHAPTERS.map((chapter) =>
+        h('i', { class: isDone(chapter.id) ? 'is-done' : '', 'data-layer': chapter.layer }),
+      ),
     ),
     h(
       'ol',
@@ -347,7 +354,8 @@ function rail(current: ChapterId): HTMLElement {
           h(
             'a',
             {
-              class: 'rail__link',
+              class: isDone(chapter.id) ? 'rail__link is-done' : 'rail__link',
+              'data-layer': chapter.layer,
               href: learnHash(chapter.id),
               'aria-current': chapter.id === current ? 'page' : null,
             },
@@ -371,6 +379,15 @@ function rail(current: ChapterId): HTMLElement {
       ),
     ),
   );
+  // Sur petit écran la liste défile à l'horizontale : on amène le chapitre courant au centre.
+  requestAnimationFrame(() => {
+    const list = nav.querySelector<HTMLElement>('.rail__list');
+    const link = nav.querySelector<HTMLElement>('[aria-current]');
+    if (!list || !link) return;
+    const offset = link.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollLeft += offset - (list.clientWidth - link.offsetWidth) / 2;
+  });
+  return nav;
 }
 
 export function renderLearn(ctx: LearnContext, chapterId: ChapterId): HTMLElement {
