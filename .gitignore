@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+.remember
+*.log
+.playwright-mcp
